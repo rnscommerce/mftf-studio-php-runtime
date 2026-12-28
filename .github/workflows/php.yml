@@ -12,7 +12,7 @@ on:
       - .github/workflows/php.yml
   workflow_dispatch:
 env:
-  BUILD: '3'
+  BUILD: '4'
   SPC: '2.8.5'
   XDEBUG: '3.5.3'
   EXTENSIONS: bcmath,bz2,ctype,curl,dom,fileinfo,filter,gd,iconv,igbinary,intl,mbregex,mbstring,mysqli,mysqlnd,opcache,openssl,pcntl,pdo,pdo_mysql,pdo_sqlite,phar,posix,session,simplexml,soap,sockets,sodium,sqlite3,tokenizer,xml,xsl,zip,zlib
@@ -31,6 +31,12 @@ jobs:
         with:
           repository: crazywhalecc/static-php-cli
           ref: ${{ env.SPC }}
+      # spc-gnu-docker replaces the default compiler flags with -fPIC alone, and
+      # PHP's configure adds -O2 only where it is given none.
+      - name: Compile with optimisation
+        run: |
+          sed -i 's/SPC_DEFAULT_C_FLAGS=-fPIC/& -O2/' bin/spc-gnu-docker
+          grep -F 'SPC_DEFAULT_C_FLAGS=-fPIC -O2' bin/spc-gnu-docker
       - name: Download sources
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
